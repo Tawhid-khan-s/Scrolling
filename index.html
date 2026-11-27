@@ -144,7 +144,22 @@
 </aside>
 <div class="terminal-backdrop"></div>
 <script src="engine/scrollcraft.js"></script>
-<script>ScrollCraft.mount(document.body);</script>
+<script>
+  // Progressive enhancement: content is visible by default. Only enable the
+  // hidden-before-reveal state after ScrollCraft mounts successfully.
+  try {
+    ScrollCraft.mount(document.body);
+    document.documentElement.classList.add('sc-motion-ready');
+    // Safety net for browsers where an observer callback is delayed or blocked.
+    window.setTimeout(() => {
+      document.querySelectorAll('[data-sc-in]:not(.sc-in)').forEach(el => el.classList.add('sc-in'));
+    }, 1800);
+  } catch (error) {
+    document.documentElement.classList.remove('sc-motion-ready');
+    document.querySelectorAll('[data-sc-in]').forEach(el => el.classList.add('sc-in'));
+    console.error('ScrollCraft initialization failed; showing all content.', error);
+  }
+</script>
 <script src="app.js"></script>
 </body>
 </html>
